@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HabitBridge – From Awareness to Action</title>
+<style>
+:root{--navy:#142b35;--green:#36956b;--mint:#d6f1de;--bg:#f4f7f6;--ink:#20343b;--muted:#687a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.app{max-width:520px;margin:24px auto;background:white;min-height:90vh;border-radius:22px;overflow:hidden;box-shadow:0 8px 35px #142b3518}
+header{background:var(--navy);color:white;padding:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{background:#d2f2dc;color:#174b36;border-radius:12px;padding:10px;font-size:22px}
+.kicker{font-size:11px;letter-spacing:1px;color:#c7d8d5}.brand h1{font-size:22px;margin:0}.hero{margin-top:24px}.hero h2{font-size:24px;margin:0 0 7px}.hero p{color:#d2e0dd;margin:0}
+.stats{display:flex;justify-content:space-between;margin-top:22px}.stats strong{font-size:26px;display:block}.progress{height:9px;background:#45616a;border-radius:9px;margin-top:12px;overflow:hidden}.bar{height:100%;width:0;background:#a9e8be}
+nav{display:flex;background:#edf1ef;padding:6px;gap:5px}nav button{flex:1;border:0;background:transparent;padding:11px 4px;border-radius:9px;color:#53666b;cursor:pointer}nav button.active{background:white;color:#142b35;font-weight:bold}
+main{padding:20px}.panel{border:1px solid #e1e9e5;border-radius:14px;padding:16px;margin:13px 0}.soft{background:#f1f5f3;border:0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}h2{font-size:21px;margin:0 0 8px}h3{font-size:16px;margin:0 0 8px}.big{font-size:30px;font-weight:bold}.btn{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:white;font-weight:bold;cursor:pointer;width:100%;margin-top:10px}.btn.secondary{background:#eaf1ed;color:#25483a}.btn:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:12px 0}.day{border:0;border-radius:9px;padding:10px 0;background:#edf1ef;cursor:pointer;color:#20343b}.day.done{background:#d6f1de;color:#216b42;font-weight:bold}.field{width:100%;padding:11px;border:1px solid #ccd8d2;border-radius:9px;margin:7px 0 12px;font:inherit}.checkrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e7ece9}.checkrow input{width:19px;height:19px;accent-color:var(--green)}.weekbar{height:8px;background:#e8eeea;border-radius:9px;overflow:hidden}.weekbar span{display:block;height:100%;background:var(--green)}footer{background:var(--navy);color:white;text-align:center;padding:20px}footer p{color:#c7d8d5;font-size:12px;margin:6px}
+@media(max-width:560px){.app{margin:0;border-radius:0;min-height:100vh}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">🌱</div><div><h1>HabitBridge</h1><div class="kicker">FROM AWARENESS TO ACTION</div></div></div>
+ <div class="hero"><h2>Small habits. Big changes.</h2><p>Build better habits, one day at a time.</p></div>
+ <div class="stats"><div><span class="kicker">YOUR CHALLENGE</span><strong id="count">0/21 days</strong></div><div style="text-align:right"><span class="kicker">COMPLETED</span><strong id="percent">0%</strong></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+</header>
+<nav>
+ <button class="active" data-tab="home">⌂ Home</button><button data-tab="challenge">▦ Challenge</button><button data-tab="progress">▥ Progress</button><button data-tab="profile">♙ Profile</button>
+</nav>
+<main id="content"></main>
+<footer><b>HabitBridge</b><p>Know it. Practise it. Live it.</p><p>ASIP · InspireMinds · Student Prototype</p></footer>
+</div>
+<script>
+let done=JSON.parse(localStorage.getItem('hb_done')||'[]'), notes=JSON.parse(localStorage.getItem('hb_notes')||'[]');
+let bedtime=localStorage.getItem('hb_bedtime')||'23:00', target=+(localStorage.getItem('hb_target')||5), reminders=localStorage.getItem('hb_reminders')!=='false', buddy=localStorage.getItem('hb_buddy')==='true', tab='home';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('hb_done',JSON.stringify(done));localStorage.setItem('hb_notes',JSON.stringify(notes));localStorage.setItem('hb_bedtime',bedtime);localStorage.setItem('hb_target',target);localStorage.setItem('hb_reminders',reminders);localStorage.setItem('hb_buddy',buddy);updateHeader()}
+function updateHeader(){let n=done.length,p=Math.round(n/21*100);$('count').textContent=n+'/21 days';$('percent').textContent=p+'%';$('bar').style.width=p+'%'}
+function toggleDay(d){done=done.includes(d)?done.filter(x=>x!==d):[...done,d].sort((a,b)=>a-b);save();render()}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ let c='';
+ if(tab==='home') c=`<h2>Welcome, Student! 👋</h2><p class="muted">Your journey towards healthier digital habits starts here.</p>
+ <section class="panel soft"><div class="row"><b>Tonight's goal</b><span class="muted">DAILY CHALLENGE</span></div><h3 style="margin-top:12px">Put your phone away before bedtime</h3><p class="muted">Avoid unnecessary phone use during the final 30 minutes before your chosen bedtime.</p><p>🌙 <b>Your bedtime: ${bedtime}</b></p><button class="btn" onclick="toggleDay(1)">${done.includes(1)?'✓ Marked complete — undo':'✓ Mark today complete'}</button><p class="muted">Demo action only: this does not verify actual screen-time behaviour.</p></section>
+ <div class="row"><section class="panel" style="flex:1"><div class="muted">Days completed</div><div class="big">${done.length}</div></section><section class="panel" style="flex:1"><div class="muted">Days remaining</div><div class="big">${21-done.length}</div></section></div>
+ <h3>Today's healthy activities</h3><section class="panel">📵 Keep your phone away from your bed<hr>📖 Read a book for 10 minutes<hr>🌿 Try 5 minutes of relaxation</section><button class="btn secondary" onclick="go('challenge')">Explore 21-day challenge →</button>`;
+ if(tab==='challenge') c=`<h2>21-Day Challenge</h2><p class="muted">Build your bedtime routine through consistent actions.</p><section class="panel soft"><b>Your weekly target</b><p class="muted">Choose how many nights per week you aim to meet your phone-use goal.</p><div class="big"><span id="targetVal">${target}</span> nights / week</div><input class="field" type="range" min="3" max="7" value="${target}" id="target" oninput="target=+this.value;$('targetVal').textContent=target;save()"></section><h3>Challenge calendar</h3><div class="grid">${Array.from({length:21},(_,i)=>`<button class="day ${done.includes(i+1)?'done':''}" onclick="toggleDay(${i+1})">${done.includes(i+1)?'✓':i+1}</button>`).join('')}</div><p class="muted">Tap a day to mark or unmark it for this demonstration. Study records must be collected separately.</p><section class="panel"><h3>Daily reflection</h3><textarea id="note" class="field" rows="3" placeholder="What helped you avoid late-night phone use today?"></textarea><button class="btn" onclick="addNote()">Save reflection</button>${notes.map(n=>`<p class="panel soft">${escapeHtml(n)}</p>`).join('')}</section>`;
+ if(tab==='progress') c=`<h2>Your Progress</h2><p class="muted">Sample challenge performance based on the days you marked complete.</p><section class="panel soft"><div class="muted">CHALLENGE COMPLETION</div><div class="big">${Math.round(done.length/21*100)}%</div><div class="progress"><div class="bar" style="width:${done.length/21*100}%"></div></div><p>${done.length} of 21 days marked complete</p></section><h3>Weekly summary</h3>${[0,1,2].map(w=>{let n=done.filter(x=>x>w*7&&x<=(w+1)*7).length;return `<section class="panel"><div class="row"><b>Week ${w+1}</b><span class="muted">${n}/7 days</span></div><div class="weekbar"><span style="width:${n/7*100}%"></span></div></section>`}).join('')}<section class="panel soft"><b>Research measurement reminder</b><p class="muted">For ASIP, compare actual screen-time records across the 14-day baseline, intervention and follow-up periods. This demo calendar alone does not prove behaviour change.</p></section>`;
+ if(tab==='profile') c=`<h2>My Profile</h2><section class="panel soft"><h3>Student Participant</h3><p class="muted">HabitBridge · Digital wellness challenge</p></section><label><b>Preferred bedtime</b></label><input class="field" type="time" value="${bedtime}" onchange="bedtime=this.value;save()"><div class="checkrow"><div><b>Daily reminders</b><div class="muted">Optional bedtime reminders</div></div><input type="checkbox" ${reminders?'checked':''} onchange="reminders=this.checked;save()"></div><div class="checkrow"><div><b>Buddy support</b><div class="muted">Optional encouragement from a friend</div></div><input type="checkbox" ${buddy?'checked':''} onchange="buddy=this.checked;save()"></div><section class="panel soft"><b>🛡 Privacy and consent</b><p class="muted">Participation must be voluntary. Research records should use participant codes, and students must be free to withdraw. This prototype does not collect or transmit personal screen-time data.</p></section><button class="btn secondary" onclick="if(confirm('Reset all demonstration data?')){done=[];notes=[];save();render()}">Reset demonstration data</button>`;
+ $('content').innerHTML=c;updateHeader();
+}
+function go(t){tab=t;render()}
+function addNote(){let v=$('note').value.trim();if(v){notes.unshift(v);save();render()}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+render();
+</script>
+</body>
+</html>
